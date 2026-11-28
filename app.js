@@ -189,7 +189,8 @@ processBtn.addEventListener('click', async () => {
     ctx.drawImage(sourceImage, 0, 0, w, h);
 
     const targetKB = Number(targetSize.value);
-const blob = targetSize.value.trim() && targetKB > 0
+    const q = Number(quality.value) / 100;
+    const blob = targetSize.value.trim() && targetKB > 0
   ? await compressToTarget(canvas, mime, targetKB)
   : await canvasToBlob(canvas, mime, q);
     outputUrl = URL.createObjectURL(blob);
