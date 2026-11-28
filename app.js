@@ -47,43 +47,70 @@ function clearOutput() {
 
 function loadFile(file) {
   if (!file) return;
-  if (!file.type.startsWith('image/')) {
-    statusBox.textContent = 'Please choose a valid image file.';
+
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/bmp',
+    'image/gif'
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    statusBox.textContent = 'Please choose JPG, PNG, WebP, BMP or GIF.';
     return;
   }
+
   if (file.size > 20 * 1024 * 1024) {
     statusBox.textContent = 'This file is larger than 20 MB. Please choose a smaller image.';
     return;
   }
 
   clearOutput();
+
   if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+
+  sourceImage = null;
+  currentFile = null;
+  originalWidth = 0;
+  originalHeight = 0;
+
   currentFile = file;
   sourceUrl = URL.createObjectURL(file);
+
   const img = new Image();
 
   img.onload = () => {
     sourceImage = img;
     originalWidth = img.naturalWidth;
     originalHeight = img.naturalHeight;
+
     fileName.textContent = file.name;
-    fileMeta.textContent = `${formatBytes(file.size)} · ${originalWidth} × ${originalHeight}px`;
+    fileMeta.textContent =
+      `${formatBytes(file.size)} · ${originalWidth} × ${originalHeight}px`;
+
     preview.src = sourceUrl;
     widthInput.value = originalWidth;
     heightInput.value = originalHeight;
+
     editor.classList.remove('hidden');
     dropZone.classList.add('hidden');
     statusBox.textContent = '';
     processBtn.disabled = false;
   };
+
   img.onerror = () => {
     statusBox.textContent = 'The image could not be opened. Try another file.';
+
     URL.revokeObjectURL(sourceUrl);
     sourceUrl = null;
+    currentFile = null;
+    sourceImage = null;
+    processBtn.disabled = true;
   };
+
   img.src = sourceUrl;
 }
-
 chooseBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
 removeBtn.addEventListener('click', resetApp);
