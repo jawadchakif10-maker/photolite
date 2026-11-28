@@ -169,9 +169,7 @@ function canvasToBlob(canvas, mime, q) {
     }, mime, q);
   });
 }
-
-processBtn.addEventListener('click', async () => {
-  if (!sourceImage || !currentFile) return;async function compressToTarget(canvas, mime, targetKB) {
+async function compressToTarget(canvas, mime, targetKB) {
   let low = 0.1;
   let high = 1;
   let bestBlob = await canvasToBlob(canvas, mime, low);
@@ -192,6 +190,8 @@ processBtn.addEventListener('click', async () => {
 
   return bestBlob;
 }
+processBtn.addEventListener('click', async () => {
+  if (!sourceImage || !currentFile) return;
   processBtn.disabled = true;
   processBtn.textContent = 'Processing…';
   statusBox.textContent = 'Processing your image on this device…';
